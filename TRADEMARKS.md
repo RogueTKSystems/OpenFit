@@ -1,6 +1,6 @@
 # Trademarks & Legal Notices
 
-**Rogue TK Systems™** and **OpenFit™** are branding identifiers of Rogue TK Systems.
+**RogueTK Systems** and **OpenFit** are project identifiers associated with `https://github.com/RogueTKSystems/OpenFit`.
 
 ## Third-Party Trademarks & Non-Affiliation Disclaimer
 
@@ -13,4 +13,4 @@ All product names, hardware model identifiers, logos, and brands referenced in t
 - **Android** and **Health Connect** are trademarks of **Google LLC.**
 - **Linux** is a registered trademark of **Linus Torvalds.**
 
-OpenFit is an independent open-source interoperability companion and technical roadmap. It is **not** affiliated with, endorsed by, or sponsored by Nintendo, Electronic Arts, Zepp Health, Renpho, or Google.
+OpenFit is an **independent, unofficial** RogueTK Systems interoperability companion and technical roadmap. It is **not** affiliated with, endorsed by, or sponsored by Nintendo, Electronic Arts, Zepp Health, Renpho, or Google.

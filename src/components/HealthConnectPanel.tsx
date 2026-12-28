@@ -126,7 +126,7 @@ export const HealthConnectPanel: React.FC<HealthConnectPanelProps> = ({
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {hcEnv.mode === 'android_bridge'
                 ? 'Android Health Connect bridge detected. WeightRecord writes go directly to androidx.health.connect.'
-                : 'Running in Web Companion mode. Standard browsers cannot write directly to Android Health Connect—stage WeightRecord payloads locally for Android bridge flush or JSON/CSV import.'}
+                : 'Running in Web Companion mode. Standard browsers cannot write directly to Android Health Connect; stage WeightRecord payloads locally for Android bridge flush or JSON/CSV import.'}
             </p>
           </div>
         </div>

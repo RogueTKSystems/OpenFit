@@ -16,7 +16,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { STUDIO_CONFIG } from '../config/studio';
+import { isUnbrandedMode, STUDIO_CONFIG } from '../config/studio';
 import { getHealthConnectEnvironment, loadHealthConnectQueue } from '../lib/healthConnectSync';
 import {
   BackupImportResult,
@@ -54,7 +54,7 @@ export const AboutSupportModal: React.FC<AboutSupportModalProps> = ({ isOpen, on
     const preservedKeys = Object.keys(loadPreservedFutureData()).length;
     return [
       `App: ${STUDIO_CONFIG.appName} v${STUDIO_CONFIG.appVersion} (${STUDIO_CONFIG.projectTier})`,
-      `Studio: ${STUDIO_CONFIG.studioName}`,
+      ...(!isUnbrandedMode ? [`Studio: ${STUDIO_CONFIG.studioName}`] : []),
       `WebHID: ${'hid' in navigator ? 'Supported' : 'Unavailable'}`,
       `Web Bluetooth: ${'bluetooth' in navigator ? 'Supported' : 'Unavailable'}`,
       `Health Connect Mode: ${hcEnv.mode} (Bridge=${hcEnv.bridgeDetected}, Perm=${hcEnv.hasWritePermission})`,
@@ -130,7 +130,7 @@ export const AboutSupportModal: React.FC<AboutSupportModalProps> = ({ isOpen, on
               {STUDIO_CONFIG.appName} · Studio Info, Support & Backup
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {STUDIO_CONFIG.studioName} · v{STUDIO_CONFIG.appVersion} ({STUDIO_CONFIG.projectTier})
+              {!isUnbrandedMode ? `${STUDIO_CONFIG.studioName} · ` : ''}v{STUDIO_CONFIG.appVersion} ({STUDIO_CONFIG.projectTier})
             </p>
           </div>
           <button
@@ -184,17 +184,35 @@ export const AboutSupportModal: React.FC<AboutSupportModalProps> = ({ isOpen, on
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                    {STUDIO_CONFIG.appName} — {STUDIO_CONFIG.appSubtitle}
+                    {STUDIO_CONFIG.appName}: {STUDIO_CONFIG.appSubtitle}
                   </span>
                   <span className="font-mono-numbers text-slate-500 dark:text-slate-400">
                     v{STUDIO_CONFIG.appVersion}
                   </span>
                 </div>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Published under <strong>{STUDIO_CONFIG.studioName}</strong>. OpenFit is an open hardware
-                  companion and Linux/Android porting architecture for balance boards, BLE heart rate straps,
-                  and smart BIA scales with honest 50Hz simulation and Android Health Connect WeightRecord staging.
+                  {!isUnbrandedMode ? (
+                    <>
+                      An independent, unofficial project by <strong>{STUDIO_CONFIG.studioName}</strong>.{' '}
+                    </>
+                  ) : null}
+                  OpenFit is an open hardware companion and Linux/Android porting architecture for balance
+                  boards, BLE heart rate straps, and smart BIA scales with honest 50Hz simulation and
+                  Android Health Connect WeightRecord staging.
                 </p>
+                {!isUnbrandedMode && (
+                  <p className="text-slate-500 dark:text-slate-400">
+                    Source repository:{' '}
+                    <a
+                      href={STUDIO_CONFIG.repositoryUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-600 dark:text-cyan-400 hover:underline font-mono"
+                    >
+                      {STUDIO_CONFIG.repositoryUrl}
+                    </a>
+                  </p>
+                )}
               </div>
 
               <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">

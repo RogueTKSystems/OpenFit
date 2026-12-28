@@ -6,7 +6,7 @@ import { DeviceHub } from './components/DeviceHub';
 import { NativeRoadmap } from './components/NativeRoadmap';
 import { ProtocolLab } from './components/ProtocolLab';
 import { AboutSupportModal } from './components/AboutSupportModal';
-import { STUDIO_CONFIG } from './config/studio';
+import { isUnbrandedMode, STUDIO_CONFIG } from './config/studio';
 import { hardwareManager } from './lib/hardwareManager';
 import {
   BalanceBoardTelemetry,
@@ -172,8 +172,19 @@ export default function App() {
             <span className="font-semibold text-slate-700 dark:text-slate-300">
               {STUDIO_CONFIG.appName}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{STUDIO_CONFIG.studioName}</span>
+            {!isUnbrandedMode && (
+              <>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={STUDIO_CONFIG.repositoryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                >
+                  {STUDIO_CONFIG.studioName}
+                </a>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>Linux & Android Porting Architecture</span>
           </div>

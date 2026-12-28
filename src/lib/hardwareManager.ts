@@ -80,18 +80,44 @@ export class HardwareManager {
     return [...this.rawPacketBuffer];
   }
 
+  private checkTransportPreconditions(
+    apiName: 'hid' | 'bluetooth',
+    featureLabel: string
+  ): { ok: true } | { ok: false; message: string } {
+    if (typeof window !== 'undefined' && window.isSecureContext === false) {
+      return {
+        ok: false,
+        message: `${featureLabel} requires HTTPS or localhost (secure context). The 50Hz simulator remains active.`,
+      };
+    }
+    if (typeof navigator === 'undefined' || !(apiName in navigator)) {
+      return {
+        ok: false,
+        message: `${featureLabel} is not supported on this browser. Try Chromium on HTTPS/localhost, or continue with the 50Hz Simulator mode.`,
+      };
+    }
+    return { ok: true };
+  }
+
+  private formatHardwareError(err: any, fallbackMessage: string): string {
+    const name = err?.name || '';
+    const rawMsg = String(err?.message || '');
+    if (name === 'SecurityError' || /permissions policy/i.test(rawMsg)) {
+      return 'Hardware access is blocked by iframe Permissions-Policy or browser security policy. Open standalone over HTTPS/localhost or continue using the 50Hz simulator.';
+    }
+    return rawMsg || fallbackMessage;
+  }
+
   // [L1 Advanced] WHY: Browsers restrict HID access to Chromium WebHID and require explicit user-gesture pairing + disconnect cleanup.
-  // [L2 Intermediate] Opens a Nintendo RVL-WBC-01 WebHID device, activates Report 0x32 streaming, and falls back gracefully if unsupported.
-  // [L3 Basic] This method asks the browser for permission to talk to a real Bluetooth Wii Balance Board.
-  // Once paired, it tells the board to start sending continuous 50Hz weight data (mode 0x32) and turns on the front LED,
-  // while listening for disconnect events so the app safely returns to simulator mode if the board powers off.
+  // [L2 Intermediate] Opens a Nintendo RVL-WBC-01 WebHID device, activates Report 0x32 streaming, and falls back gracefully if unsupported or policy-blocked.
+  // [L3 Basic] This method verifies the page is running in a secure browser context (HTTPS or localhost) and asks
+  // for permission to talk to a real Bluetooth Wii Balance Board. Once paired, it enables 50Hz weight data (mode 0x32)
+  // and falls back safely to the 50Hz simulator if blocked by an embedded iframe Permissions-Policy.
   // [OS SPECIFIC] WebHID is supported in Chromium-based browsers on desktop Linux, ChromeOS, macOS, and Windows, but not standard iOS/Android WebViews.
   public async connectWiiBalanceBoard(): Promise<{ success: boolean; message: string }> {
-    if (typeof navigator === 'undefined' || !('hid' in navigator)) {
-      return {
-        success: false,
-        message: 'WebHID is not supported on this browser. Try Chrome/Edge on Linux or Windows, or use the Simulator mode.',
-      };
+    const guard = this.checkTransportPreconditions('hid', 'WebHID');
+    if (!guard.ok) {
+      return { success: false, message: guard.message };
     }
 
     try {
@@ -133,8 +159,12 @@ export class HardwareManager {
         message: `Connected to ${this.hidDevice.productName || 'Nintendo Wii Balance Board'}`,
       };
     } catch (err: any) {
+      this.hidDevice = null;
       console.error('WebHID connection error:', err);
-      return { success: false, message: err.message || 'Failed to connect via WebHID.' };
+      return {
+        success: false,
+        message: this.formatHardwareError(err, 'Failed to connect via WebHID.'),
+      };
     }
   }
 
@@ -180,11 +210,9 @@ export class HardwareManager {
   }
 
   public async connectAmazfit(): Promise<{ success: boolean; message: string }> {
-    if (typeof navigator === 'undefined' || !('bluetooth' in navigator)) {
-      return {
-        success: false,
-        message: 'Web Bluetooth is not supported on this browser or requires HTTPS/Chrome flags. Simulator mode is active.',
-      };
+    const guard = this.checkTransportPreconditions('bluetooth', 'Web Bluetooth');
+    if (!guard.ok) {
+      return { success: false, message: guard.message };
     }
 
     try {
@@ -219,7 +247,10 @@ export class HardwareManager {
     } catch (err: any) {
       this.hrmDevice = null;
       console.warn('Amazfit BLE note:', err);
-      return { success: false, message: err.message || 'Web Bluetooth request was cancelled.' };
+      return {
+        success: false,
+        message: this.formatHardwareError(err, 'Web Bluetooth request was cancelled.'),
+      };
     }
   }
 
@@ -233,11 +264,9 @@ export class HardwareManager {
   }
 
   public async connectRenphoScale(): Promise<{ success: boolean; message: string }> {
-    if (typeof navigator === 'undefined' || !('bluetooth' in navigator)) {
-      return {
-        success: false,
-        message: 'Web Bluetooth is not supported on this browser. Simulator mode is active.',
-      };
+    const guard = this.checkTransportPreconditions('bluetooth', 'Web Bluetooth');
+    if (!guard.ok) {
+      return { success: false, message: guard.message };
     }
 
     try {
@@ -263,8 +292,12 @@ export class HardwareManager {
         message: `Paired with ${device.name || 'Renpho MorphoScan Nova'}. Live BIA GATT packet decoding is pending; BIA simulation remains active.`,
       };
     } catch (err: any) {
+      this.scaleDevice = null;
       console.warn('Renpho BLE note:', err);
-      return { success: false, message: err.message || 'Scale Bluetooth pairing cancelled.' };
+      return {
+        success: false,
+        message: this.formatHardwareError(err, 'Scale Bluetooth pairing cancelled.'),
+      };
     }
   }
 
